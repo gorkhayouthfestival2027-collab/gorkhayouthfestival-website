@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gorkha Youth Festival 2027 — Host / Admin Verification Portal</title>
+  <meta name="description" content="Official restricted Host & Admin Verification Portal for Gorkha Youth Festival 2027." />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            obsidian: '#050505',
+            charcoal: '#0D0F14',
+            gold: '#D4AF37',
+            electric: '#1A73E8'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #050505;
+      color: #F1F5F9;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .gold-glow { box-shadow: 0 0 32px rgba(212, 175, 55, 0.22); }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Cleanly crop out mobile status bar & black borders from the uploaded logo screenshot */
+    .logo-crop-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 49%;
+      transform: scale(1.68);
+    }
+    /* Custom dark scrollbar for table & modals */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0D0F14; }
+    ::-webkit-scrollbar-thumb { background: #27272A; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3F3F46; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#D4AF37] selection:text-black">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[70] max-w-sm hidden">
+    <div id="toast-box" class="flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border text-sm font-medium bg-[#0D0F14] border-[#D4AF37]/50 text-white">
+      <span id="toast-icon"></span>
+      <span id="toast-msg"></span>
+    </div>
+  </div>
+
+  <!-- =========================================
+       1. SECURE HOST LOGIN GATE
+  ========================================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+    <div class="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-[#1A73E8]/15 blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-32 -left-32 w-96 h-96 rounded-full bg-[#D4AF37]/10 blur-3xl pointer-events-none"></div>
+
+    <div class="relative w-full max-w-md bg-[#0D0F14] border border-zinc-800 rounded-3xl p-7 sm:p-9 shadow-2xl space-y-6 fade-in">
+      <!-- Official Logo & Heading -->
+      <div class="flex flex-col items-center text-center space-y-3">
+        <div class="w-24 h-24 rounded-2xl bg-white border-2 border-[#D4AF37]/80 gold-glow overflow-hidden flex items-center justify-center" id="login-logo"></div>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#D4AF37] text-[11px] font-bold uppercase tracking-wider">
+          🔒 Restricted Access
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Host / Admin Verification Portal</h1>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-1">Gorkha Youth Festival <span class="text-[#D4AF37] font-semibold">2027</span> • Tezpur, Assam</p>
+        </div>
+      </div>
+
+      <!-- Inline Error Message -->
+      <div id="login-error" class="hidden p-3.5 rounded-xl bg-red-950/60 border border-red-700/70 text-xs text-red-200 flex items-center gap-2">
+        <span>⚠️</span>
+        <span id="login-error-text">Invalid credentials. Please verify your Phone Number and Password.</span>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label for="login-phone" class="block text-xs font-semibold text-slate-300 mb-1.5">Authorized Phone Number</label>
+          <input
+            id="login-phone"
+            type="tel"
+            inputmode="numeric"
+            autocomplete="username"
+            placeholder="Enter 10-digit host phone number"
+            required
+            class="w-full px-4 py-3 rounded-xl bg-black/70 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:border-[#D4AF37] outline-none transition"
+          />
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-xs font-semibold text-slate-300 mb-1.5">Host Password</label>
+          <div class="relative">
+            <input
+              id="login-password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Enter host verification password"
+              required
+              class="w-full pl-4 pr-11 py-3 rounded-xl bg-black/70 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:border-[#D4AF37] outline-none transition"
+            />
+            <button
+              type="button"
+              onclick="togglePasswordVisibility()"
+              aria-label="Toggle password visibility"
+              class="absolute inset-y-0 right-0 px-3.5 flex items-center text-zinc-400 hover:text-[#D4AF37] transition"
+            >
+              <svg id="eye-open-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12s3.75-7.5 9.75-7.5 9.75 7.5 9.75 7.5-3.75 7.5-9.75 7.5S2.25 12 2.25 12Z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+              </svg>
+              <svg id="eye-closed-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-[#D4AF37] text-black text-sm font-extrabold hover:bg-yellow-400 transition shadow-lg mt-2">
+          Verify &amp; Enter Host Portal →
+        </button>
+      </form>
+
+      <div class="pt-4 border-t border-zinc-800 text-center text-[11px] text-zinc-500">
+        Authorized Organizing Committee Only • Real-time sync with Public Portal
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       2. AUTHENTICATED HOST DASHBOARD
+  ========================================== -->
+  <div id="dashboard-screen" class="hidden min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 bg-[#050505]/95 backdrop-blur-md border-b border-zinc-800/90">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-xl bg-white border-2 border-[#D4AF37]/75 gold-glow overflow-hidden flex items-center justify-center flex-shrink-0" id="header-logo"></div>
+          <div class="leading-tight truncate">
+            <div class="text-sm sm:text-base font-extrabold text-white tracking-tight truncate">
+              GYF 2027 <span class="text-[#D4AF37]">Host Portal</span>
+            </div>
+            <div class="text-[11px] font-medium text-zinc-400 truncate">
+              Admin Verification &amp; Registration Console
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          <!-- Live Sync Badge -->
+          <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Live Sync Active
+          </div>
+
+          <button onclick="manualRefresh()" class="px-3 py-2 rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold text-white transition flex items-center gap-1.5">
+            <span>↻</span>
+            <span class="hidden sm:inline">Refresh Data</span>
+          </button>
+
+          <button onclick="handleLogout()" class="px-3.5 py-2 rounded-xl border border-red-800/70 bg-red-950/40 hover:bg-red-900/50 text-xs font-bold text-red-200 transition">
+            Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 fade-in">
+      <!-- KPI Summary Cards -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="kpi-grid"></section>
+
+      <!-- Category Filter Tabs -->
+      <section class="bg-[#0D0F14] border border-zinc-800 rounded-2xl p-4 space-y-4">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="category-tabs"></div>
+
+        <!-- Search, Status Filter & Bulk Actions -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2 border-t border-zinc-800/80">
+          <div class="flex flex-col sm:flex-row gap-3 flex-1">
+            <div class="relative flex-1 max-w-md">
+              <span class="absolute inset-y-0 left-3.5 flex items-center text-zinc-500 text-sm">🔍</span>
+              <input
+                id="search-input"
+                type="text"
+                oninput="renderDashboard()"
+                placeholder="Search Name, Reg ID, Phone, District, or State..."
+                class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-black/70 border border-zinc-700 text-xs sm:text-sm text-white placeholder-zinc-500 focus:border-[#1A73E8] outline-none"
+              />
+            </div>
+
+            <select
+              id="status-filter"
+              onchange="renderDashboard()"
+              class="px-3.5 py-2.5 rounded-xl bg-black/70 border border-zinc-700 text-xs sm:text-sm text-white focus:border-[#1A73E8] outline-none"
+            >
+              <option value="ALL" class="bg-[#0D0F14]">All Statuses</option>
+              <option value="Audition Pending" class="bg-[#0D0F14]">Audition Pending</option>
+              <option value="WhatsApp Group Payment Pending" class="bg-[#0D0F14]">WhatsApp Group Payment Pending</option>
+              <option value="Shortlisted / Selected" class="bg-[#0D0F14]">Shortlisted / Selected</option>
+              <option value="Payment Confirmed" class="bg-[#0D0F14]">Payment Confirmed</option>
+              <option value="Rejected / On Hold" class="bg-[#0D0F14]">Rejected / On Hold</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="exportFilteredCSV()" class="px-4 py-2.5 rounded-xl bg-[#1A73E8] hover:bg-blue-600 text-white text-xs font-bold transition flex items-center gap-1.5">
+              <span>⬇</span> Export CSV
+            </button>
+            <button onclick="openClearAllModal()" class="px-4 py-2.5 rounded-xl border border-red-800/70 bg-red-950/30 hover:bg-red-900/50 text-red-200 text-xs font-bold transition">
+              Clear All Data
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Registrations Table Container -->
+      <section class="bg-[#0D0F14] border border-zinc-800 rounded-2xl overflow-hidden shadow-xl">
+        <div class="px-5 py-3.5 border-b border-zinc-800 flex items-center justify-between text-xs text-zinc-400">
+          <span>Showing <strong id="showing-count" class="text-white">0</strong> registration(s)</span>
+          <span class="font-mono text-[11px] text-[#D4AF37]">KEY: gyf2027_registrations_v1</span>
+        </div>
+
+        <div id="table-wrapper" class="overflow-x-auto"></div>
+        <div id="empty-state" class="hidden p-10 sm:p-14 text-center space-y-4">
+          <div class="text-4xl">📋</div>
+          <div class="space-y-1 max-w-md mx-auto">
+            <h3 class="text-lg font-bold text-white">No Registrations Found</h3>
+            <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+              Submissions from the public website (open in the same browser) will appear here instantly via real-time sync. You can also load a sample test entry to preview the dashboard.
+            </p>
+          </div>
+          <button onclick="loadSampleEntry()" class="px-5 py-2.5 rounded-xl bg-[#D4AF37] text-black text-xs sm:text-sm font-extrabold hover:bg-yellow-400 transition">
+            + Load Sample Test Entry
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================
+       3. REGISTRATION DETAIL & MANAGE MODAL
+  ========================================== -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-3xl max-h-[90vh] bg-[#0D0F14] border border-zinc-700 rounded-3xl shadow-2xl flex flex-col overflow-hidden fade-in">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-zinc-800 flex items-center justify-between gap-4 bg-black/40">
+        <div>
+          <div id="modal-reg-id" class="text-xs font-mono font-bold text-[#D4AF37]"></div>
+          <h2 id="modal-applicant-name" class="text-lg sm:text-xl font-extrabold text-white"></h2>
+        </div>
+        <button onclick="closeDetailModal()" class="p-2 rounded-xl border border-zinc-700 text-zinc-400 hover:text-white hover:bg-zinc-800 transition" aria-label="Close">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Content -->
+      <div id="modal-body" class="p-6 overflow-y-auto space-y-5 text-sm"></div>
+
+      <!-- Modal Footer Actions -->
+      <div class="px-6 py-4 border-t border-zinc-800 bg-black/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button onclick="openDeleteOneModal()" class="px-4 py-2.5 rounded-xl border border-red-800/70 bg-red-950/40 hover:bg-red-900/60 text-red-200 text-xs font-bold transition">
+            Delete Entry
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a id="modal-whatsapp-btn" href="#" target="_blank" rel="noreferrer" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5">
+            💬 Message on WhatsApp
+          </a>
+          <button onclick="closeDetailModal()" class="px-4 py-2.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       4. CONFIRMATION MODAL (Delete / Clear All)
+  ========================================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-[#0D0F14] border border-red-800/70 rounded-2xl p-6 space-y-4 shadow-2xl fade-in">
+      <h3 id="confirm-title" class="text-lg font-extrabold text-white">Confirm Action</h3>
+      <p id="confirm-desc" class="text-xs sm:text-sm text-zinc-300 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-zinc-700 text-xs font-semibold text-zinc-300 hover:text-white">Cancel</button>
+        <button id="confirm-action-btn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold text-white">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       APPLICATION LOGIC
+  ========================================== -->
+  <script>
+    // Authorized Host Credentials
+    const HOST_PHONE = '6001609022';
+    const HOST_PASSWORD = 'Gorkhafestival1a12';
+    const SESSION_KEY = 'gyf2027_host_auth';
+
+    // Shared Storage & Sync Keys (EXACT match with public website)
+    const STORAGE_KEY = 'gyf2027_registrations_v1';
+    const CHANNEL_NAME = 'gyf2027_sync_channel';
+
+    // Exact Official Logo Filename
+    const OFFICIAL_LOGO_SRC = 'GEM_PHOTO_6F2BCA10-5EA6-4460-83AD-BCB52705E3D3_L0_001_B989AD04-9C3F-4D74-A35E-9231C649E468_IMG_7861.png';
+
+    const CATEGORIES = [
+      { id: 'ALL', label: 'All' },
+      { id: 'singing', label: 'Best Singing' },
+      { id: 'dance', label: 'Best Dancer' },
+      { id: 'makeup', label: 'Best Makeup Artist' },
+      { id: 'pageant', label: 'Mr. & Miss Gorkha' },
+      { id: 'group_dance', label: 'Group Dance' },
+      { id: 'group_singing', label: 'Group Singing' }
+    ];
+
+    const STATUS_OPTIONS = [
+      'Audition Pending',
+      'WhatsApp Group Payment Pending',
+      'Shortlisted / Selected',
+      'Payment Confirmed',
+      'Rejected / On Hold'
+    ];
+
+    // Exact same inline SVG fallback as public website
+    const OFFICIAL_LOGO_FALLBACK_SVG = `
+      <svg viewBox="0 0 220 220" class="w-full h-full" role="img" aria-label="Gorkha Youth Fest Official Emblem">
+        <rect width="220" height="220" fill="#FFFFFF" />
+        <path d="M28 85 Q12 45 55 38 Q78 15 102 45 Z" fill="#06B6D4" opacity="0.9" />
+        <path d="M98 42 Q125 10 155 42 Q192 25 182 72 Z" fill="#F97316" opacity="0.92" />
+        <path d="M168 82 Q212 96 188 135 Q196 168 152 152 Z" fill="#EC4899" opacity="0.88" />
+        <path d="M40 135 Q10 120 26 92 Q12 68 48 76 Z" fill="#FACC15" opacity="0.92" />
+        <path d="M55 138 Q105 188 162 142 Q132 118 55 138 Z" fill="#1A73E8" opacity="0.85" />
+        <circle cx="48" cy="52" r="5" fill="#EC4899" />
+        <circle cx="174" cy="48" r="6" fill="#10B981" />
+        <circle cx="188" cy="112" r="4" fill="#FACC15" />
+        <g fill="#09090B">
+          <circle cx="45" cy="78" r="5.5" />
+          <path d="M40 84 Q45 83 50 86 L49 108 L55 128 L50 130 L45 113 L41 130 L36 128 L40 107 Z" />
+          <path d="M50 89 L60 79 L62 82 L52 93 Z" />
+          <circle cx="62" cy="77" r="2.3" />
+        </g>
+        <g fill="#09090B">
+          <circle cx="77" cy="74" r="5.5" />
+          <path d="M70 80 L84 80 L86 105 L70 105 Z" />
+          <path d="M72 70 L82 70 L80 65 L74 65 Z" fill="#DC2626" />
+          <ellipse cx="83" cy="100" rx="14" ry="7" fill="#92400E" stroke="#FACC15" stroke-width="1.2" transform="rotate(-18 83 100)" />
+          <path d="M72 105 L75 128 L70 128 Z M82 105 L87 128 L82 128 Z" />
+        </g>
+        <g fill="#09090B">
+          <circle cx="110" cy="52" r="5" />
+          <path d="M103 58 L117 58 L118 72 L102 72 Z" />
+          <line x1="103" y1="60" x2="92" y2="48" stroke="#09090B" stroke-width="2.5" />
+          <line x1="117" y1="60" x2="128" y2="48" stroke="#09090B" stroke-width="2.5" />
+          <rect x="96" y="70" width="28" height="10" rx="2" />
+        </g>
+        <g>
+          <circle cx="110" cy="83" r="5.2" fill="#09090B" />
+          <path d="M104 89 L116 89 L118 103 L102 103 Z" fill="#09090B" />
+          <path d="M98 103 L122 103 L130 126 L90 126 Z" fill="#991B1B" stroke="#D4AF37" stroke-width="1.5" />
+        </g>
+        <g fill="#09090B">
+          <circle cx="144" cy="76" r="5.3" />
+          <path d="M139 72 L149 72 L147 67 L141 67 Z" fill="#DC2626" />
+          <path d="M138 82 L150 82 L152 105 L136 105 Z" />
+          <path d="M150 85 L162 72 L165 74 L154 88 Z" />
+          <path d="M162 72 Q168 62 162 54 Q161 62 158 70 Z" fill="#94A3B8" stroke="#09090B" stroke-width="0.8" />
+        </g>
+        <g fill="#09090B">
+          <circle cx="176" cy="80" r="5.5" />
+          <path d="M170 86 L182 86 L180 108 L185 128 L180 129 L176 112 L171 129 L166 128 L170 107 Z" />
+          <path d="M163 102 L183 94 L185 100 L165 108 Z" />
+        </g>
+        <text x="25" y="128" fill="#09090B" font-size="13" font-weight="900" transform="rotate(-90 25 128)">Gorkha</text>
+        <text x="110" y="153" text-anchor="middle" fill="#09090B" font-size="30" font-weight="900" letter-spacing="-0.5">Youth</text>
+        <text x="110" y="174" text-anchor="middle" fill="#1A73E8" font-size="19" font-weight="900" letter-spacing="2">FEST</text>
+        <g transform="translate(110, 195)">
+          <path d="M-28 8 Q-4 -8 24 -12 Q10 2 -24 12 Z" fill="#475569" stroke="#09090B" stroke-width="1.5" />
+          <path d="M28 8 Q4 -8 -24 -12 Q-10 2 24 12 Z" fill="#64748B" stroke="#09090B" stroke-width="1.5" />
+          <rect x="-32" y="5" width="12" height="5" rx="1.5" fill="#09090B" transform="rotate(-20 -26 7)" />
+          <rect x="20" y="5" width="12" height="5" rx="1.5" fill="#09090B" transform="rotate(20 26 7)" />
+        </g>
+      </svg>
+    `;
+
+    function getOfficialLogoHtml() {
+      return `<img src="${OFFICIAL_LOGO_SRC}" alt="Gorkha Youth Fest 2027 Official Logo" class="logo-crop-img" onerror="this.parentElement.innerHTML = OFFICIAL_LOGO_FALLBACK_SVG;" />`;
+    }
+
+    // State
+    let activeCategory = 'ALL';
+    let selectedRegId = null;
+    let confirmCallback = null;
+    let toastTimer = null;
+    let syncChannel = null;
+
+    // Helpers
+    function escapeHtml(str = '') {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function showToast(msg, isError = false) {
+      const wrap = document.getElementById('toast-container');
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-icon').textContent = isError ? '⚠️' : '✅';
+      document.getElementById('toast-msg').textContent = msg;
+      box.className = isError
+        ? 'flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border text-sm font-medium bg-red-950 border-red-700 text-red-200'
+        : 'flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border text-sm font-medium bg-[#0D0F14] border-[#D4AF37]/50 text-white';
+      wrap.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => wrap.classList.add('hidden'), 3800);
+    }
+
+    function readRegistrations() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function writeRegistrations(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        if (typeof BroadcastChannel !== 'undefined') {
+          const ch = new BroadcastChannel(CHANNEL_NAME);
+          ch.postMessage({ type: 'SYNC_REGISTRATIONS', count: list.length, ts: Date.now() });
+          ch.close();
+        }
+      } catch (e) {
+        console.error('Failed saving registrations:', e);
+      }
+    }
+
+    function statusBadgeClass(status = '') {
+      if (status.includes('Shortlisted') || status.includes('Selected')) {
+        return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+      }
+      if (status.includes('Payment Confirmed')) {
+        return 'bg-[#D4AF37]/15 text-[#F3D77A] border-[#D4AF37]/40';
+      }
+      if (status.includes('Rejected') || status.includes('Hold')) {
+        return 'bg-red-500/15 text-red-300 border-red-500/35';
+      }
+      if (status.includes('WhatsApp')) {
+        return 'bg-amber-500/15 text-amber-300 border-amber-500/35';
+      }
+      return 'bg-[#1A73E8]/15 text-blue-300 border-[#1A73E8]/35';
+    }
+
+    function formatDateTime(iso) {
+      if (!iso) return '—';
+      try {
+        return new Date(iso).toLocaleString('en-IN', {
+          day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+      } catch {
+        return iso;
+      }
+    }
+
+    // =========================================
+    // AUTHENTICATION LOGIC
+    // =========================================
+    function togglePasswordVisibility() {
+      const input = document.getElementById('login-password');
+      const eyeOpen = document.getElementById('eye-open-icon');
+      const eyeClosed = document.getElementById('eye-closed-icon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        eyeOpen.classList.add('hidden');
+        eyeClosed.classList.remove('hidden');
+      } else {
+        input.type = 'password';
+        eyeOpen.classList.remove('hidden');
+        eyeClosed.classList.add('hidden');
+      }
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const phone = (document.getElementById('login-phone').value || '').replace(/\D/g, '');
+      const pass = document.getElementById('login-password').value || '';
+      const errBox = document.getElementById('login-error');
+
+      if (phone === HOST_PHONE && pass === HOST_PASSWORD) {
+        sessionStorage.setItem(SESSION_KEY, 'authenticated');
+        errBox.classList.add('hidden');
+        showDashboard();
+        showToast('Verified. Welcome to the Host / Admin Portal.');
+      } else {
+        errBox.classList.remove('hidden');
+        document.getElementById('login-password').value = '';
+      }
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById('dashboard-screen').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-form').reset();
+      document.getElementById('login-error').classList.add('hidden');
+      showToast('Logged out safely.');
+    }
+
+    function showDashboard() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('dashboard-screen').classList.remove('hidden');
+      renderDashboard();
+    }
+
+    // =========================================
+    // REAL-TIME SYNC LISTENERS
+    // =========================================
+    function initSyncListeners() {
+      if (typeof BroadcastChannel !== 'undefined') {
+        syncChannel = new BroadcastChannel(CHANNEL_NAME);
+        syncChannel.onmessage = () => {
+          if (sessionStorage.getItem(SESSION_KEY) === 'authenticated') {
+            renderDashboard();
+            showToast('Live sync update received from Public Website.');
+          }
+        };
+      }
+      window.addEventListener('storage', (e) => {
+        if (e.key === STORAGE_KEY && sessionStorage.getItem(SESSION_KEY) === 'authenticated') {
+          renderDashboard();
+          showToast('New registration synced automatically.');
+        }
+      });
+    }
+
+    function manualRefresh() {
+      renderDashboard();
+      showToast('Data refreshed from browser storage.');
+    }
+
+    // =========================================
+    // FILTERING & DASHBOARD RENDERING
+    // =========================================
+    function getFilteredList(all) {
+      const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('status-filter')?.value || 'ALL';
+
+      return all.filter(r => {
+        if (activeCategory !== 'ALL' && r.categoryId !== activeCategory) return false;
+        if (statusFilter !== 'ALL' && r.status !== statusFilter) return false;
+        if (q) {
+          const hay = [r.fullName, r.regId, r.phone, r.district, r.state, r.hometown, r.categoryTitle]
+            .join(' ')
+            .toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderKPIs(all) {
+      const total = all.length;
+      const freeCount = all.filter(r => r.isFreeAudition || r.fee === 0).length;
+      const paidCount = total - freeCount;
+      const shortlisted = all.filter(r =>
+        (r.status || '').includes('Shortlisted') ||
+        (r.status || '').includes('Selected') ||
+        (r.status || '').includes('Payment Confirmed')
+      ).length;
+
+      document.getElementById('kpi-grid').innerHTML = `
+        <div class="bg-[#0D0F14] border border-zinc-800 rounded-2xl p-5 space-y-1">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Total Registrations</div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-white">${total}</div>
+        </div>
+        <div class="bg-[#0D0F14] border border-emerald-500/25 rounded-2xl p-5 space-y-1">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300/90">Free Auditions</div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-emerald-300">${freeCount}</div>
+        </div>
+        <div class="bg-[#0D0F14] border border-amber-500/25 rounded-2xl p-5 space-y-1">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-300/90">Paid Categories</div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-amber-300">${paidCount}</div>
+        </div>
+        <div class="bg-[#0D0F14] border border-[#D4AF37]/30 rounded-2xl p-5 space-y-1">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[#D4AF37]">Selected / Confirmed</div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-[#D4AF37]">${shortlisted}</div>
+        </div>
+      `;
+    }
+
+    function renderCategoryTabs(all) {
+      document.getElementById('category-tabs').innerHTML = CATEGORIES.map(cat => {
+        const count = cat.id === 'ALL' ? all.length : all.filter(r => r.categoryId === cat.id).length;
+        const active = activeCategory === cat.id;
+        return `
+          <button onclick="activeCategory='${cat.id}'; renderDashboard();" class="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition border flex items-center gap-2 ${
+            active
+              ? 'bg-[#D4AF37] text-black border-[#D4AF37] font-bold'
+              : 'bg-black/50 text-zinc-300 border-zinc-800 hover:border-zinc-600'
+          }">
+            <span>${cat.label}</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono ${
+              active ? 'bg-black/20 text-black' : 'bg-zinc-800 text-zinc-300'
+            }">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderDashboard() {
+      const all = readRegistrations();
+      renderKPIs(all);
+      renderCategoryTabs(all);
+
+      const filtered = getFilteredList(all);
+      document.getElementById('showing-count').textContent = filtered.length;
+
+      const wrapper = document.getElementById('table-wrapper');
+      const emptyState = document.getElementById('empty-state');
+
+      if (filtered.length === 0) {
+        wrapper.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      wrapper.innerHTML = `
+        <table class="w-full text-left border-collapse min-w-[920px]">
+          <thead>
+            <tr class="border-b border-zinc-800 bg-black/50 text-[11px] uppercase tracking-wider text-zinc-400">
+              <th class="py-3.5 px-4 font-bold">Reg ID</th>
+              <th class="py-3.5 px-4 font-bold">Applicant &amp; Parents</th>
+              <th class="py-3.5 px-4 font-bold">Category &amp; Fee</th>
+              <th class="py-3.5 px-4 font-bold">Hometown</th>
+              <th class="py-3.5 px-4 font-bold">Phone / WA</th>
+              <th class="py-3.5 px-4 font-bold">Audition</th>
+              <th class="py-3.5 px-4 font-bold">Status</th>
+              <th class="py-3.5 px-4 font-bold text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-800/70 text-xs">
+            ${filtered.map(r => `
+              <tr class="hover:bg-white/[0.02] transition">
+                <td class="py-3.5 px-4 font-mono font-bold text-[#D4AF37] whitespace-nowrap">${escapeHtml(r.regId)}</td>
+                <td class="py-3.5 px-4">
+                  <div class="font-bold text-white text-sm">${escapeHtml(r.fullName)}</div>
+                  <div class="text-[11px] text-zinc-500">F: ${escapeHtml(r.fatherName || '—')} • M: ${escapeHtml(r.motherName || '—')}</div>
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="font-semibold text-slate-200">${escapeHtml(r.categoryTitle)}</div>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                    r.fee === 0 ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : 'bg-[#D4AF37]/10 text-[#F3D77A] border-[#D4AF37]/30'
+                  }">${escapeHtml(r.feeText || (r.fee === 0 ? 'Free' : '₹' + r.fee))}</span>
+                </td>
+                <td class="py-3.5 px-4 text-slate-300">
+                  <div>${escapeHtml(r.villageTown || '')}${r.district ? ', ' + escapeHtml(r.district) : ''}</div>
+                  <div class="text-[11px] text-zinc-500">${escapeHtml(r.state || '')}</div>
+                </td>
+                <td class="py-3.5 px-4 font-mono text-slate-200 whitespace-nowrap">${escapeHtml(r.phone)}</td>
+                <td class="py-3.5 px-4 text-zinc-300 whitespace-nowrap">${escapeHtml(r.auditionMode || '—')}</td>
+                <td class="py-3.5 px-4">
+                  <span class="inline-flex px-2.5 py-1 rounded-full border text-[11px] font-semibold whitespace-nowrap ${statusBadgeClass(r.status)}">
+                    ${escapeHtml(r.status)}
+                  </span>
+                </td>
+                <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                  <button onclick="openDetailModal('${escapeHtml(r.regId)}')" class="px-3.5 py-1.5 rounded-lg bg-[#1A73E8]/20 hover:bg-[#1A73E8] border border-[#1A73E8]/40 text-blue-200 hover:text-white text-xs font-semibold transition">
+                    View / Manage
+                  </button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    // =========================================
+    // DETAIL MODAL & STATUS UPDATES
+    // =========================================
+    function openDetailModal(regId) {
+      const record = readRegistrations().find(r => r.regId === regId);
+      if (!record) return showToast('Registration not found.', true);
+      selectedRegId = regId;
+
+      document.getElementById('modal-reg-id').textContent = `${record.regId} • ${record.categoryTitle}`;
+      document.getElementById('modal-applicant-name').textContent = record.fullName;
+
+      const waMsg = encodeURIComponent(
+        `Namaskar ${record.fullName},\n\nThis is the official organizing committee of Gorkha Youth Festival 2027 (Jahaj Ghat, Tezpur) regarding your registration.\n\nRegistration ID: ${record.regId}\nCategory: ${record.categoryTitle}\nCurrent Status: ${record.status}\n\nThank you!`
+      );
+      const waPhone = (record.phone || '').replace(/\D/g, '').slice(-10);
+      document.getElementById('modal-whatsapp-btn').href = `https://wa.me/91${waPhone}?text=${waMsg}`;
+
+      document.getElementById('modal-body').innerHTML = `
+        <!-- Status Update Control -->
+        <div class="p-4 rounded-2xl bg-black/60 border border-[#D4AF37]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[#D4AF37]">Update Application Status</div>
+            <div class="text-[11px] text-zinc-400">Changes save immediately and sync back to the public tracker.</div>
+          </div>
+          <select id="modal-status-select" onchange="updateStatusFromModal(this.value)" class="px-3.5 py-2.5 rounded-xl bg-[#0D0F14] border border-zinc-700 text-xs font-semibold text-white outline-none focus:border-[#D4AF37]">
+            ${STATUS_OPTIONS.map(opt => `<option value="${opt}" ${record.status === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+          </select>
+        </div>
+
+        <!-- Page 1 Details -->
+        <div class="grid sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-black/40 border border-zinc-800">
+          <div><div class="text-[11px] text-zinc-500">Full Name</div><div class="font-semibold text-white">${escapeHtml(record.fullName)}</div></div>
+          <div><div class="text-[11px] text-zinc-500">Phone / WhatsApp</div><div class="font-mono font-semibold text-white">${escapeHtml(record.phone)}</div></div>
+          <div><div class="text-[11px] text-zinc-500">Father's Name</div><div class="text-slate-200">${escapeHtml(record.fatherName || '—')}</div></div>
+          <div><div class="text-[11px] text-zinc-500">Mother's Name</div><div class="text-slate-200">${escapeHtml(record.motherName || '—')}</div></div>
+          <div><div class="text-[11px] text-zinc-500">Village / Town</div><div class="text-slate-200">${escapeHtml(record.villageTown || '—')}</div></div>
+          <div><div class="text-[11px] text-zinc-500">District &amp; State</div><div class="text-slate-200">${escapeHtml(record.district || '—')}, ${escapeHtml(record.state || '—')}</div></div>
+          <div><div class="text-[11px] text-zinc-500">Email</div><div class="text-slate-200">${escapeHtml(record.email || '—')}</div></div>
+          <div><div class="text-[11px] text-zinc-500">Group Size</div><div class="text-slate-200">${escapeHtml(record.groupSize || '1')} member(s)</div></div>
+        </div>
+
+        <!-- Page 2 Details -->
+        <div class="space-y-3 p-4 rounded-2xl bg-black/40 border border-zinc-800">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div><div class="text-[11px] text-zinc-500">Audition Mode</div><div class="font-semibold text-[#60A5FA]">${escapeHtml(record.auditionMode || '—')}</div></div>
+            <div><div class="text-[11px] text-zinc-500">Fee Tier</div><div class="font-semibold text-[#D4AF37]">${escapeHtml(record.feeText || '—')}</div></div>
+          </div>
+          <div>
+            <div class="text-[11px] text-zinc-500 mb-1">Audition Video URL</div>
+            ${record.videoUrl
+              ? `<a href="${escapeHtml(record.videoUrl)}" target="_blank" rel="noreferrer" class="text-[#60A5FA] hover:underline break-all font-medium">${escapeHtml(record.videoUrl)} ↗</a>`
+              : `<span class="text-zinc-500 text-xs">Not provided</span>`
+            }
+          </div>
+          <div>
+            <div class="text-[11px] text-zinc-500 mb-1">Achievements &amp; Past Experience</div>
+            <p class="text-slate-200 text-xs leading-relaxed whitespace-pre-wrap">${escapeHtml(record.achievements || '—')}</p>
+          </div>
+          <div>
+            <div class="text-[11px] text-zinc-500 mb-1">Why they want to win</div>
+            <p class="text-slate-200 text-xs leading-relaxed whitespace-pre-wrap">${escapeHtml(record.whyWin || '—')}</p>
+          </div>
+          <div>
+            <div class="text-[11px] text-zinc-500 mb-1">Additional Notes</div>
+            <p class="text-slate-300 text-xs leading-relaxed">${escapeHtml(record.additionalNotes || '—')}</p>
+          </div>
+          <div class="pt-2 border-t border-zinc-800 text-[11px] text-zinc-500">
+            Submitted at: <span class="text-zinc-300 font-mono">${formatDateTime(record.createdAt)}</span>
+          </div>
+        </div>
+      `;
+
+      const modal = document.getElementById('detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      selectedRegId = null;
+    }
+
+    function updateStatusFromModal(newStatus) {
+      if (!selectedRegId) return;
+      const list = readRegistrations();
+      const idx = list.findIndex(r => r.regId === selectedRegId);
+      if (idx === -1) return;
+      list[idx].status = newStatus;
+      writeRegistrations(list);
+      renderDashboard();
+      showToast(`Status updated to "${newStatus}".`);
+    }
+
+    // =========================================
+    // DELETE & CLEAR ALL CONFIRMATIONS
+    // =========================================
+    function openConfirmModal(title, desc, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-desc').textContent = desc;
+      confirmCallback = onConfirm;
+      const m = document.getElementById('confirm-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const m = document.getElementById('confirm-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirm-action-btn').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') confirmCallback();
+      closeConfirmModal();
+    });
+
+    function openDeleteOneModal() {
+      if (!selectedRegId) return;
+      const idToDelete = selectedRegId;
+      openConfirmModal(
+        'Delete Registration?',
+        `Are you sure you want to permanently delete registration ${idToDelete}? This action cannot be undone.`,
+        () => {
+          const next = readRegistrations().filter(r => r.regId !== idToDelete);
+          writeRegistrations(next);
+          closeDetailModal();
+          renderDashboard();
+          showToast(`Deleted registration ${idToDelete}.`);
+        }
+      );
+    }
+
+    function openClearAllModal() {
+      const count = readRegistrations().length;
+      if (count === 0) return showToast('No registrations to clear.', true);
+      openConfirmModal(
+        'Clear All Registrations?',
+        `This will permanently delete all ${count} registration(s) stored in this browser.`,
+        () => {
+          writeRegistrations([]);
+          renderDashboard();
+          showToast('All registration data cleared.');
+        }
+      );
+    }
+
+    // =========================================
+    // EXPORT CSV
+    // =========================================
+    function exportFilteredCSV() {
+      const rows = getFilteredList(readRegistrations());
+      if (rows.length === 0) return showToast('No registrations to export.', true);
+
+      const headers = [
+        'Reg ID', 'Category', 'Fee', 'Status', 'Full Name', "Father's Name", "Mother's Name",
+        'Village/Town', 'District', 'State', 'Phone', 'Email', 'Group Size',
+        'Audition Mode', 'Video URL', 'Achievements', 'Why Win', 'Notes', 'Submitted At'
+      ];
+
+      const escCsv = (val = '') => `"${String(val).replace(/"/g, '""')}"`;
+      const csvLines = [
+        headers.map(escCsv).join(','),
+        ...rows.map(r => [
+          r.regId, r.categoryTitle, r.feeText, r.status, r.fullName, r.fatherName, r.motherName,
+          r.villageTown, r.district, r.state, r.phone, r.email, r.groupSize,
+          r.auditionMode, r.videoUrl, r.achievements, r.whyWin, r.additionalNotes, r.createdAt
+        ].map(escCsv).join(','))
+      ];
+
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `GYF2027_Registrations_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${rows.length} registration(s) to CSV.`);
+    }
+
+    // =========================================
+    // SAMPLE TEST ENTRY (for empty state preview)
+    // =========================================
+    function loadSampleEntry() {
+      const list = readRegistrations();
+      const sample = {
+        regId: `GYF27-SNG-${Math.floor(100000 + Math.random() * 900000)}`,
+        categoryId: 'singing',
+        categoryTitle: 'Best Singing Competition',
+        fee: 1000,
+        feeText: '₹1,000',
+        isFreeAudition: false,
+        fullName: 'Aarav Gurung',
+        fatherName: 'Rajesh Gurung',
+        motherName: 'Sita Gurung',
+        hometown: 'Mission Chariali, Sonitpur, Assam',
+        villageTown: 'Mission Chariali',
+        district: 'Sonitpur',
+        state: 'Assam',
+        phone: '9876543210',
+        email: 'aarav.gurung@example.com',
+        groupSize: '1',
+        achievements: 'Winner — Tezpur Youth Vocal Fest 2025; performed Nepali folk fusion across Assam.',
+        whyWin: 'I want to represent Gorkha youth music on the grand Jahaj Ghat stage.',
+        auditionMode: 'Online Video Audition',
+        videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        additionalNotes: 'Sample test entry loaded from Host Portal.',
+        status: 'WhatsApp Group Payment Pending',
+        createdAt: new Date().toISOString()
+      };
+      list.unshift(sample);
+      writeRegistrations(list);
+      renderDashboard();
+      showToast('Sample test entry loaded.');
+    }
+
+    // =========================================
+    // INITIALIZE
+    // =========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('login-logo').innerHTML = getOfficialLogoHtml();
+      document.getElementById('header-logo').innerHTML = getOfficialLogoHtml();
+      initSyncListeners();
+
+      if (sessionStorage.getItem(SESSION_KEY) === 'authenticated') {
+        showDashboard();
+      }
+    });
+  </script>
+</body>
+</html>
